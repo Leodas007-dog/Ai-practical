@@ -1,0 +1,106 @@
+# Sudoku Solver using Constraint Satisfaction Problem (CSP)
+# and Backtracking Search
+
+GRID_SIZE = 9
+
+def print_board(board):
+    for i in range(GRID_SIZE):
+        if i % 3 == 0 and i != 0:
+            print("-" * 21)
+
+        for j in range(GRID_SIZE):
+            if j % 3 == 0 and j != 0:
+                print("|", end=" ")
+
+            print(board[i][j], end=" ")
+
+        print()
+
+
+# Check whether placing num is valid
+def is_valid(board, row, col, num):
+
+    # Check row
+    for x in range(GRID_SIZE):
+        if board[row][x] == num:
+            return False
+
+    # Check column
+    for x in range(GRID_SIZE):
+        if board[x][col] == num:
+            return False
+
+    # Check 3x3 subgrid
+    start_row = row - row % 3
+    start_col = col - col % 3
+
+    for i in range(3):
+        for j in range(3):
+            if board[start_row + i][start_col + j] == num:
+                return False
+
+    return True
+
+
+# Find empty cell
+def find_empty(board):
+    for i in range(GRID_SIZE):
+        for j in range(GRID_SIZE):
+            if board[i][j] == 0:
+                return (i, j)
+
+    return None
+
+
+# Backtracking CSP Solver
+def solve_sudoku(board):
+
+    empty = find_empty(board)
+
+    # If no empty cell, puzzle solved
+    if not empty:
+        return True
+
+    row, col = empty
+
+    # Try values 1 to 9
+    for num in range(1, 10):
+
+        # Check CSP constraints
+        if is_valid(board, row, col, num):
+
+            board[row][col] = num
+
+            # Recursive call
+            if solve_sudoku(board):
+                return True
+
+            # Backtrack
+            board[row][col] = 0
+
+    return False
+
+
+# Example Sudoku Puzzle
+sudoku_board = [
+    [5, 3, 0, 0, 7, 0, 0, 0, 0],
+    [6, 0, 0, 1, 9, 5, 0, 0, 0],
+    [0, 9, 8, 0, 0, 0, 0, 6, 0],
+
+    [8, 0, 0, 0, 6, 0, 0, 0, 3],
+    [4, 0, 0, 8, 0, 3, 0, 0, 1],
+    [7, 0, 0, 0, 2, 0, 0, 0, 6],
+
+    [0, 6, 0, 0, 0, 0, 2, 8, 0],
+    [0, 0, 0, 4, 1, 9, 0, 0, 5],
+    [0, 0, 0, 0, 8, 0, 0, 7, 9]
+]
+
+print("Original Sudoku:\n")
+print_board(sudoku_board)
+
+if solve_sudoku(sudoku_board):
+    print("\nSolved Sudoku:\n")
+    print_board(sudoku_board)
+else:
+    print("No solution exists")

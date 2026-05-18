@@ -1,0 +1,52 @@
+# Greedy Algorithm for Job Scheduling Problem
+
+def job_scheduling(jobs):
+
+    # Sort jobs by profit in descending order
+    jobs.sort(key=lambda x: x[2], reverse=True)
+
+    # Find maximum deadline
+    max_deadline = max(job[1] for job in jobs)
+
+    # Create slots for scheduling
+    slots = [False] * max_deadline
+    result = ['-'] * max_deadline
+
+    total_profit = 0
+
+    # Schedule jobs
+    for job in jobs:
+
+        job_id = job[0]
+        deadline = job[1]
+        profit = job[2]
+
+        # Find free slot before deadline
+        for j in range(deadline - 1, -1, -1):
+
+            if not slots[j]:
+                slots[j] = True
+                result[j] = job_id
+                total_profit += profit
+                break
+
+    return result, total_profit
+
+
+# Example Jobs
+# Format: (Job ID, Deadline, Profit)
+
+jobs = [
+    ('J1', 2, 100),
+    ('J2', 1, 19),
+    ('J3', 2, 27),
+    ('J4', 1, 25),
+    ('J5', 3, 15)
+]
+
+schedule, profit = job_scheduling(jobs)
+
+print("Scheduled Jobs:")
+print(schedule)
+
+print("\nTotal Profit:", profit)

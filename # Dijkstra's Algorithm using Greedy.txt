@@ -1,0 +1,60 @@
+# Dijkstra's Algorithm using Greedy Method
+
+import heapq
+
+# Graph represented as adjacency list
+graph = {
+    'A': [('B', 4), ('C', 1)],
+    'B': [('D', 1)],
+    'C': [('B', 2), ('D', 5)],
+    'D': [('E', 3)],
+    'E': []
+}
+
+def dijkstra(graph, start):
+
+    # Store shortest distances
+    distances = {node: float('inf') for node in graph}
+    distances[start] = 0
+
+    # Store parent nodes for shortest path tree
+    parent = {node: None for node in graph}
+
+    # Priority Queue
+    pq = [(0, start)]
+
+    while pq:
+
+        current_distance, current_node = heapq.heappop(pq)
+
+        # Explore neighbors
+        for neighbor, weight in graph[current_node]:
+
+            distance = current_distance + weight
+
+            # Greedy choice
+            if distance < distances[neighbor]:
+
+                distances[neighbor] = distance
+                parent[neighbor] = current_node
+
+                heapq.heappush(pq, (distance, neighbor))
+
+    return distances, parent
+
+
+# Run Algorithm
+distances, parent = dijkstra(graph, 'A')
+
+# Print shortest distances
+print("Shortest Distances from Source:\n")
+
+for node in distances:
+    print(f"{node} : {distances[node]}")
+
+# Print shortest path tree
+print("\nShortest Path Tree:")
+
+for node in parent:
+    if parent[node]:
+        print(f"{parent[node]} --> {node}")

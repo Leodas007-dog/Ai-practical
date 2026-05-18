@@ -1,0 +1,67 @@
+import heapq
+
+# Graph
+graph = {
+    'A': [('B', 1), ('C', 4)],
+    'B': [('D', 2), ('E', 5)],
+    'C': [('F', 3)],
+    'D': [],
+    'E': [('G', 1)],
+    'F': [('G', 2)],
+    'G': []
+}
+
+# Heuristic values
+h = {
+    'A': 7,
+    'B': 6,
+    'C': 2,
+    'D': 1,
+    'E': 1,
+    'F': 1,
+    'G': 0
+}
+
+def astar(start, goal):
+
+    # Priority queue
+    queue = []
+
+    # Add start node
+    heapq.heappush(queue, (0, start, [start]))
+
+    # Store visited nodes
+    visited = set()
+
+    while queue:
+
+        # Get smallest f(n)
+        cost, node, path = heapq.heappop(queue)
+
+        # Goal reached
+        if node == goal:
+            return path
+
+        # Skip visited nodes
+        if node in visited:
+            continue
+
+        visited.add(node)
+
+        # Check neighbors
+        for neighbor, edge_cost in graph[node]:
+
+            # Calculate total cost
+            new_cost = cost + edge_cost + h[neighbor]
+
+            # Add neighbor to queue
+            heapq.heappush(
+                queue,
+                (new_cost, neighbor, path + [neighbor])
+            )
+
+# Run algorithm
+result = astar('A', 'G')
+
+print("Shortest Path:")
+print(result)

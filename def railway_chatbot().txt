@@ -1,0 +1,27 @@
+def railway_chatbot():
+    print("Welcome to Railway Enquiry Chatbot")
+    print("Type 'exit' to stop")
+
+    while True:
+        user = input("\nYou: ").lower()
+
+        if user == "exit":
+            print("Bot: Thank you!")
+            break
+
+        elif "train" in user or "timing" in user:
+            print("Bot: Train arrives at 10:30 AM.")
+
+        elif "ticket" in user or "booking" in user:
+            print("Bot: Visit IRCTC website for ticket booking.")
+
+        elif "fare" in user:
+            print("Bot: Fare is Rs. 450 for Sleeper Class.")
+
+        elif "seat" in user or "availability" in user:
+            print("Bot: Seats are available.")
+
+        else:
+            print("Bot: Please ask railway-related queries.")
+
+railway_chatbot()

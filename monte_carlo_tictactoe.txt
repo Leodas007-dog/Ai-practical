@@ -1,0 +1,127 @@
+import math
+import random
+import copy
+
+# Tic Tac Toe Board
+class TicTacToe:
+    def __init__(self):
+        self.board = [' '] * 9
+        self.current_player = 'X'
+
+    def available_moves(self):
+        return [i for i in range(9) if self.board[i] == ' ']
+
+    def make_move(self, move):
+        self.board[move] = self.current_player
+        self.current_player = 'O' if self.current_player == 'X' else 'X'
+
+    def winner(self):
+        wins = [
+            [0,1,2],[3,4,5],[6,7,8],
+            [0,3,6],[1,4,7],[2,5,8],
+            [0,4,8],[2,4,6]
+        ]
+
+        for combo in wins:
+            a,b,c = combo
+            if self.board[a] == self.board[b] == self.board[c] != ' ':
+                return self.board[a]
+
+        if ' ' not in self.board:
+            return 'Draw'
+
+        return None
+
+    def clone(self):
+        return copy.deepcopy(self)
+
+
+# MCTS Node
+class Node:
+    def __init__(self, state, parent=None, move=None):
+        self.state = state
+        self.parent = parent
+        self.move = move
+        self.children = []
+        self.wins = 0
+        self.visits = 0
+
+    def fully_expanded(self):
+        return len(self.children) == len(self.state.available_moves())
+
+    def best_child(self, c=1.41):
+        choices = []
+
+        for child in self.children:
+            score = (child.wins / child.visits) + \
+                    c * math.sqrt(math.log(self.visits) / child.visits)
+            choices.append(score)
+
+        return self.children[choices.index(max(choices))]
+
+
+# Monte Carlo Tree Search
+def mcts(root_state, simulations=1000):
+    root = Node(root_state)
+
+    for _ in range(simulations):
+
+        node = root
+        state = root_state.clone()
+
+        # Selection
+        while node.children and node.fully_expanded():
+            node = node.best_child()
+            state.make_move(node.move)
+
+        # Expansion
+        if not node.fully_expanded():
+            tried_moves = [child.move for child in node.children]
+            possible_moves = state.available_moves()
+
+            for move in possible_moves:
+                if move not in tried_moves:
+                    state.make_move(move)
+                    child = Node(state.clone(), node, move)
+                    node.children.append(child)
+                    node = child
+                    break
+
+        # Simulation
+        while state.winner() is None:
+            move = random.choice(state.available_moves())
+            state.make_move(move)
+
+        result = state.winner()
+
+        # Backpropagation
+        while node:
+            node.visits += 1
+
+            if result == 'X':
+                node.wins += 1
+
+            node = node.parent
+
+    best_move = max(root.children, key=lambda x: x.visits)
+    return best_move.move
+
+
+# Play Game
+game = TicTacToe()
+
+while game.winner() is None:
+
+    if game.current_player == 'X':
+        move = mcts(game, 500)
+    else:
+        move = random.choice(game.available_moves())
+
+    game.make_move(move)
+
+    print(game.board[0:3])
+    print(game.board[3:6])
+    print(game.board[6:9])
+    print()
+
+print("Winner:", game.winner())

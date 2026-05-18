@@ -1,0 +1,71 @@
+def print_board(board, n):
+    for i in range(n):
+        for j in range(n):
+            if board[i][j] == 1:
+                print("Q", end=" ")
+            else:
+                print(".", end=" ")
+        print()
+    print()
+
+
+def solve_nqueen(board, col, n,
+                  left_row,
+                  upper_diag,
+                  lower_diag):
+
+    # All queens are placed
+    if col >= n:
+        return True
+
+    # Try each row
+    for row in range(n):
+
+        # Check if safe
+        if (left_row[row] == 0 and
+            lower_diag[row + col] == 0 and
+            upper_diag[n - 1 + col - row] == 0):
+
+            # Place queen
+            board[row][col] = 1
+
+            left_row[row] = 1
+            lower_diag[row + col] = 1
+            upper_diag[n - 1 + col - row] = 1
+
+            # Recursive call
+            if solve_nqueen(board, col + 1, n,
+                             left_row,
+                             upper_diag,
+                             lower_diag):
+                return True
+
+            # Backtracking
+            board[row][col] = 0
+
+            left_row[row] = 0
+            lower_diag[row + col] = 0
+            upper_diag[n - 1 + col - row] = 0
+
+    return False
+
+
+# Main Program
+n = 4
+
+board = [[0 for _ in range(n)] for _ in range(n)]
+
+left_row = [0] * n
+upper_diag = [0] * (2 * n - 1)
+lower_diag = [0] * (2 * n - 1)
+
+if solve_nqueen(board, 0, n,
+                 left_row,
+                 upper_diag,
+                 lower_diag):
+
+    print("Solution Found:\n")
+    print_board(board, n)
+
+else:
+    print("No Solution Exists")

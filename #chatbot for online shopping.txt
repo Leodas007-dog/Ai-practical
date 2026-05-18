@@ -1,0 +1,46 @@
+#chatbot for online shopping  
+products={
+    "laptop":"laptop available for rs.50000",
+    "mobile":"Mobile available for rs. 10000",
+    "headphones":"headphones available for rs. 5000",
+    "watch":"watch available for rs.9000"
+}
+orders={
+    "101":"Order 101 shippped & will arrive tommorrow",
+    "102":"order 102 is cancelled",
+    "103":"Ordr 103 delivered"
+}
+def chatbot():
+    print("welcome to Online Shopping Chatbot")
+    print("type Bye to end chattiing.\n")
+    while True:
+        user_input=input("You:").lower()
+        if user_input =="bye":
+            print("Bot:Thank you for visiting! ")
+        elif "search" in user_input or "product" in user_input:
+            print("available products")
+            for item in products :
+                print("-",products[item])
+        elif user_input in products:
+            print("Bot:",products[user_input])
+        
+        elif "track" in user_input or "order" in user_input:
+            order_id=input("enter order_id:")
+            if order_id in orders:
+                print("Bot:",orders[order_id])
+            else:
+                print("Bot:Invalid order_id")
+        elif "return" in user_input:
+            print("Bot:Products can be rturned within 7 days of delivery.")
+        elif "payment" in user_input:
+            print("Bot: We accept credit card, debit card,UPI& cash on delivery")
+        elif "help" in user_input:
+            print(""" chatbot services:
+                  1.Product search
+                  2.Order Tracking
+                  3.Return Policy
+                  4.Payment methods""")
+        else :
+            print("Bot:Sorry! I didn't understand. ")
+        
+chatbot()
